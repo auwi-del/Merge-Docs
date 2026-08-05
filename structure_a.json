@@ -1,0 +1,603 @@
+{
+  "file": "两两配对后的文档/01-需求规格说明书/01-合理用药监测系统需求规格说明书-已修改.docx",
+  "contract_name": "合理用药监测系统",
+  "total_headings": 53,
+  "headings": [
+    {
+      "level": 1,
+      "text": "引言",
+      "style": "Heading 1"
+    },
+    {
+      "level": 2,
+      "text": "用户范围",
+      "style": "Heading 2"
+    },
+    {
+      "level": 2,
+      "text": "术语定义",
+      "style": "Heading 2"
+    },
+    {
+      "level": 2,
+      "text": "需求范围",
+      "style": "Heading 2"
+    },
+    {
+      "level": 1,
+      "text": "总体描述",
+      "style": "Heading 1"
+    },
+    {
+      "level": 2,
+      "text": "系统目标",
+      "style": "Heading 2"
+    },
+    {
+      "level": 2,
+      "text": "系统功能概述",
+      "style": "Heading 2"
+    },
+    {
+      "level": 2,
+      "text": "输入输出",
+      "style": "Heading 2"
+    },
+    {
+      "level": 2,
+      "text": "运行环境",
+      "style": "Heading 2"
+    },
+    {
+      "level": 1,
+      "text": "功能需求",
+      "style": "Heading 1"
+    },
+    {
+      "level": 2,
+      "text": "业务流程图",
+      "style": "Heading 2"
+    },
+    {
+      "level": 2,
+      "text": "数据流程图",
+      "style": "Heading 2"
+    },
+    {
+      "level": 2,
+      "text": "系统功能需求",
+      "style": "Heading 2"
+    },
+    {
+      "level": 3,
+      "text": "合理用药监测系统",
+      "style": "Heading 3"
+    },
+    {
+      "level": 4,
+      "text": "药学知识库规则管理",
+      "style": "Heading 4"
+    },
+    {
+      "level": 5,
+      "text": "自定义规则建设",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "药品字典管理",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "给药途径匹配管理",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "给药频次匹配管理",
+      "style": "Heading 5"
+    },
+    {
+      "level": 4,
+      "text": "药事分析规则管理",
+      "style": "Heading 4"
+    },
+    {
+      "level": 4,
+      "text": "用药规则分析引擎",
+      "style": "Heading 4"
+    },
+    {
+      "level": 5,
+      "text": "单个药品层面的用药分析规则",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "患者层面的用药分析规则",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "处方/医嘱层面的用药分析规则",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "药品管理层面的用药分析规则",
+      "style": "Heading 5"
+    },
+    {
+      "level": 4,
+      "text": "合理用药监测系统",
+      "style": "Heading 4"
+    },
+    {
+      "level": 5,
+      "text": "医生站用药审查",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "合理用药医生站嵌入功能",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "合理用药统计分析",
+      "style": "Heading 5"
+    },
+    {
+      "level": 4,
+      "text": "药学智库查询系统",
+      "style": "Heading 4"
+    },
+    {
+      "level": 5,
+      "text": "药物知识查询",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "药物与疾病知识查询",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "抗生素分类查询",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "临床检验检查查询",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "药物间相互作用查询",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "配伍禁忌查询",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "常用医学公式查询",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "中药禁忌查询",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "用药指南查询",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "常用法律法规查询",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "药物FDA妊娠期分级查询",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "肝肾功能用药量查询",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "细菌感染用药查询",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "中医方剂库查询",
+      "style": "Heading 5"
+    },
+    {
+      "level": 5,
+      "text": "临床路径查询",
+      "style": "Heading 5"
+    },
+    {
+      "level": 1,
+      "text": "非功能需求",
+      "style": "Heading 1"
+    },
+    {
+      "level": 2,
+      "text": "可用性需求",
+      "style": "Heading 2"
+    },
+    {
+      "level": 2,
+      "text": "性能需求",
+      "style": "Heading 2"
+    },
+    {
+      "level": 2,
+      "text": "外部系统",
+      "style": "Heading 2"
+    },
+    {
+      "level": 2,
+      "text": "可移植性需求",
+      "style": "Heading 2"
+    },
+    {
+      "level": 2,
+      "text": "安全性需求",
+      "style": "Heading 2"
+    },
+    {
+      "level": 1,
+      "text": "接口需求",
+      "style": "Heading 1"
+    },
+    {
+      "level": 2,
+      "text": "用户接口",
+      "style": "Heading 2"
+    }
+  ],
+  "hierarchy": [
+    {
+      "level": 1,
+      "text": "引言",
+      "style": "Heading 1",
+      "children": [
+        {
+          "level": 2,
+          "text": "用户范围",
+          "style": "Heading 2",
+          "children": []
+        },
+        {
+          "level": 2,
+          "text": "术语定义",
+          "style": "Heading 2",
+          "children": []
+        },
+        {
+          "level": 2,
+          "text": "需求范围",
+          "style": "Heading 2",
+          "children": []
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "text": "总体描述",
+      "style": "Heading 1",
+      "children": [
+        {
+          "level": 2,
+          "text": "系统目标",
+          "style": "Heading 2",
+          "children": []
+        },
+        {
+          "level": 2,
+          "text": "系统功能概述",
+          "style": "Heading 2",
+          "children": []
+        },
+        {
+          "level": 2,
+          "text": "输入输出",
+          "style": "Heading 2",
+          "children": []
+        },
+        {
+          "level": 2,
+          "text": "运行环境",
+          "style": "Heading 2",
+          "children": []
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "text": "功能需求",
+      "style": "Heading 1",
+      "children": [
+        {
+          "level": 2,
+          "text": "业务流程图",
+          "style": "Heading 2",
+          "children": []
+        },
+        {
+          "level": 2,
+          "text": "数据流程图",
+          "style": "Heading 2",
+          "children": []
+        },
+        {
+          "level": 2,
+          "text": "系统功能需求",
+          "style": "Heading 2",
+          "children": [
+            {
+              "level": 3,
+              "text": "合理用药监测系统",
+              "style": "Heading 3",
+              "children": [
+                {
+                  "level": 4,
+                  "text": "药学知识库规则管理",
+                  "style": "Heading 4",
+                  "children": [
+                    {
+                      "level": 5,
+                      "text": "自定义规则建设",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "药品字典管理",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "给药途径匹配管理",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "给药频次匹配管理",
+                      "style": "Heading 5",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "level": 4,
+                  "text": "药事分析规则管理",
+                  "style": "Heading 4",
+                  "children": []
+                },
+                {
+                  "level": 4,
+                  "text": "用药规则分析引擎",
+                  "style": "Heading 4",
+                  "children": [
+                    {
+                      "level": 5,
+                      "text": "单个药品层面的用药分析规则",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "患者层面的用药分析规则",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "处方/医嘱层面的用药分析规则",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "药品管理层面的用药分析规则",
+                      "style": "Heading 5",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "level": 4,
+                  "text": "合理用药监测系统",
+                  "style": "Heading 4",
+                  "children": [
+                    {
+                      "level": 5,
+                      "text": "医生站用药审查",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "合理用药医生站嵌入功能",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "合理用药统计分析",
+                      "style": "Heading 5",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "level": 4,
+                  "text": "药学智库查询系统",
+                  "style": "Heading 4",
+                  "children": [
+                    {
+                      "level": 5,
+                      "text": "药物知识查询",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "药物与疾病知识查询",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "抗生素分类查询",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "临床检验检查查询",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "药物间相互作用查询",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "配伍禁忌查询",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "常用医学公式查询",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "中药禁忌查询",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "用药指南查询",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "常用法律法规查询",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "药物FDA妊娠期分级查询",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "肝肾功能用药量查询",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "细菌感染用药查询",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "中医方剂库查询",
+                      "style": "Heading 5",
+                      "children": []
+                    },
+                    {
+                      "level": 5,
+                      "text": "临床路径查询",
+                      "style": "Heading 5",
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "text": "非功能需求",
+      "style": "Heading 1",
+      "children": [
+        {
+          "level": 2,
+          "text": "可用性需求",
+          "style": "Heading 2",
+          "children": []
+        },
+        {
+          "level": 2,
+          "text": "性能需求",
+          "style": "Heading 2",
+          "children": []
+        },
+        {
+          "level": 2,
+          "text": "外部系统",
+          "style": "Heading 2",
+          "children": []
+        },
+        {
+          "level": 2,
+          "text": "可移植性需求",
+          "style": "Heading 2",
+          "children": []
+        },
+        {
+          "level": 2,
+          "text": "安全性需求",
+          "style": "Heading 2",
+          "children": []
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "text": "接口需求",
+      "style": "Heading 1",
+      "children": [
+        {
+          "level": 2,
+          "text": "用户接口",
+          "style": "Heading 2",
+          "children": []
+        }
+      ]
+    }
+  ]
+}

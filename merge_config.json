@@ -1,0 +1,42 @@
+{
+  "filename_a": "01-合理用药监测系统需求规格说明书-已修改.docx",
+  "filename_b": "01实时（前置）审方系统需求规格说明书-已修改.docx",
+  "contract_name_a": "合理用药监测系统",
+  "contract_name_b": "实时（前置）审方系统",
+  "merged_contract_name": "合理用药监测与实时审方系统",
+  "custom_cover": {
+    "enabled": true,
+    "company_name": "公司名称",
+    "date": "2026年8月"
+  },
+  "add_comparison_summary": true,
+  "comparison_summary": [
+    {"chapter": "引言", "has_a": true, "has_b": true, "strategy": "相似,取A"},
+    {"chapter": "用户范围", "has_a": true, "has_b": true, "strategy": "相似,取A"},
+    {"chapter": "术语定义", "has_a": true, "has_b": true, "strategy": "相似,取A"},
+    {"chapter": "需求范围", "has_a": true, "has_b": false, "strategy": "仅A,采用A"},
+    {"chapter": "总体描述", "has_a": true, "has_b": true, "strategy": "相似,取A"},
+    {"chapter": "系统目标", "has_a": true, "has_b": true, "strategy": "相似,取A"},
+    {"chapter": "系统功能概述", "has_a": true, "has_b": true, "strategy": "相似,取A"},
+    {"chapter": "输入输出", "has_a": true, "has_b": true, "strategy": "相似,取A"},
+    {"chapter": "运行环境", "has_a": true, "has_b": true, "strategy": "相似,取A"},
+    {"chapter": "功能需求", "has_a": true, "has_b": true, "strategy": "相似,取A"},
+    {"chapter": "业务流程图", "has_a": true, "has_b": true, "strategy": "相似,取A"},
+    {"chapter": "数据流程图", "has_a": true, "has_b": true, "strategy": "相似,取A"},
+    {"chapter": "系统功能需求", "has_a": true, "has_b": true, "strategy": "相似,取A"},
+    {"chapter": "合理用药监测系统", "has_a": true, "has_b": false, "strategy": "仅A,采用A"},
+    {"chapter": "实时（前置）审方系统", "has_a": false, "has_b": true, "strategy": "仅B,采用B"},
+    {"chapter": "非功能需求", "has_a": true, "has_b": true, "strategy": "相似,取A"},
+    {"chapter": "可用性需求", "has_a": true, "has_b": true, "strategy": "相似,取A"},
+    {"chapter": "性能需求", "has_a": true, "has_b": true, "strategy": "相似,取A"},
+    {"chapter": "安全性需求", "has_a": true, "has_b": true, "strategy": "相似,取A"},
+    {"chapter": "接口需求", "has_a": true, "has_b": true, "strategy": "相似,取A"},
+    {"chapter": "用户背景", "has_a": false, "has_b": true, "strategy": "仅B,采用B"},
+    {"chapter": "接口清单", "has_a": false, "has_b": true, "strategy": "仅B,采用B"},
+    {"chapter": "接口业务流程", "has_a": false, "has_b": true, "strategy": "仅B,采用B"}
+  ],
+  "strategies": {
+    "default": "相似度判定",
+    "functional_sections": "全部保留"
+  }
+}
