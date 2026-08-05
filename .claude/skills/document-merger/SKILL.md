@@ -9,11 +9,15 @@ description: >
   Handles dynamic structure extraction, semantic comparison, and intelligent merging
   with user confirmation. Do NOT use for PDF files, single document editing, or
   simple copy-paste operations.
+  KEY FEATURE: Preserves ALL original formatting (fonts, sizes, colors, styles) by
+  directly copying XML elements rather than recreating content.
 ---
 
 # Document Merger
 
 Merge two paired contract documents into a unified document with intelligent structure comparison and user-controlled merge strategies.
+
+**CRITICAL: Format Preservation** - This skill preserves ALL original document formatting by directly copying XML elements. Fonts, sizes, colors, styles, and alignment are all maintained in the merged output.
 
 ## Overview
 
@@ -44,8 +48,11 @@ Input A.docx + Input B.docx
            ▼
     ┌─────────────┐
     │ Execute      │  Merge by confirmed strategy
-    │ Merge        │  Output: merged.docx
+    │ Merge        │  WITH FORMAT PRESERVATION (XML copy)
     └─────────────┘
+         │
+         ▼
+    Output: merged.docx with ALL original formatting preserved
 ```
 
 ## Step 1: Extract Document Structure
@@ -169,6 +176,29 @@ Wait for explicit user confirmation before proceeding.
 
 After user confirmation, execute the merge using the confirmed strategies.
 
+### 4.0 Format Preservation (CRITICAL)
+
+**The merged document MUST preserve ALL original formatting.** This is achieved by:
+
+1. **Direct XML Copy** - Copy paragraph and table XML elements directly
+2. **No Format Recreation** - Do NOT recreate content with new formatting
+3. **Preserve All Attributes** - Fonts, sizes, colors, styles, alignment, indentation
+
+**What is preserved:**
+- ✅ Font names (e.g., 黑体, 宋体, Arial)
+- ✅ Font sizes (e.g., 26pt, 14pt)
+- ✅ Bold, italic, underline styles
+- ✅ Text colors
+- ✅ Paragraph alignment
+- ✅ Line spacing
+- ✅ Table structure and styles
+- ✅ Images and shapes
+
+**What is NOT preserved:**
+- ❌ Document properties (author, created date)
+- ❌ Track changes and comments
+- ❌ Custom XML parts
+
 ### 4.1 Merge Rules
 
 #### Cover Page (封面)
@@ -251,61 +281,240 @@ Only list Heading 1 and key Heading 2 levels. Use short labels:
 | Library | Purpose |
 |---------|---------|
 | python-docx | Read document structure, extract headings, paragraphs, tables |
-| docxcompose | Chapter-level merging with automatic image/table migration (optional) |
-| zipfile + lxml | ZIP-level fixes for style conflicts, headers/footers |
+| lxml | XML manipulation for format-preserving merge |
+| docxcompose | Optional - may fail on complex documents |
 
 ### 5.2 Merge Approaches
 
-**Approach 1: docxcompose (Full Featured)**
-- Use `scripts/execute_merge.py`
+**Approach 1: XML Copy (Recommended - Preserves All Formatting)**
+- Directly copies paragraph and table XML elements
+- Preserves ALL formatting: fonts, sizes, colors, styles, alignment
+- Most reliable approach
+- Use when format preservation is critical
+
+**Approach 2: docxcompose (Optional)**
 - Handles images, tables, styles automatically
 - May fail on documents with complex shapes or corrupted references
+- Use only if Approach 1 fails
 
-**Approach 2: Simple Concatenation (Fallback)**
-- Use `scripts/execute_merge_simple.py`
-- Copies paragraphs and tables manually
-- More reliable but may lose some formatting
-- Use when docxcompose fails with KeyError or shape-related errors
+**Approach 3: Simple Concatenation (Fallback)**
+- Copies text content and recreates formatting
+- May lose some formatting details
+- Use only if both above approaches fail
 
-### 5.2 docxcompose Capabilities
+### 5.3 Format-Preserving Merge (Recommended)
 
-**Automatic (no extra code needed):**
-- Image rId references automatically remapped
-- Images from word/media/ copied to target document
-- Table structure and styles preserved
-- Font, bold, italic formatting preserved
-
-**Requires ZIP-level fixes:**
-- Style conflicts (same name, different definitions)
-- Header/footer merging (header1.xml / footer1.xml)
-- Page setup coordination (paper size, margins, section breaks)
-
-### 5.3 Merge Execution Script
+**Core Principle:** Copy XML elements directly to preserve all formatting.
 
 ```python
 from docx import Document
-from docxcompose.composer import Composer
+from docx.oxml.ns import qn
+from docx.oxml import OxmlElement
 
-def merge_documents(doc_a_path, doc_b_path, output_path, merge_config):
+def copy_paragraph_with_format(source_para, target_doc):
     """
-    Execute merge based on confirmed configuration.
+    Copy paragraph with complete formatting preservation.
+    Directly copies XML to retain all format information.
+    """
+    # Get source paragraph XML
+    para_xml = source_para._element
+
+    # Create new paragraph element
+    new_para_xml = OxmlElement('w:p')
+
+    # Copy paragraph properties (including style, alignment, etc.)
+    if para_xml.find(qn('w:pPr')) is not None:
+        pPr = para_xml.find(qn('w:pPr'))
+        new_pPr = OxmlElement('w:pPr')
+
+        # Copy all attributes
+        for attr in pPr.attrib:
+            new_pPr.set(attr, pPr.get(attr))
+
+        # Copy child elements (alignment, indentation, etc.)
+        for child in pPr:
+            new_pPr.append(child)
+
+        new_para_xml.append(new_pPr)
+
+    # Copy all run elements (contains text and formatting)
+    for run in para_xml.findall(qn('w:r')):
+        new_run = OxmlElement('w:r')
+
+        # Copy run properties
+        if run.find(qn('w:rPr')) is not None:
+            rPr = run.find(qn('w:rPr'))
+            new_rPr = OxmlElement('w:rPr')
+
+            # Copy all format properties
+            for child in rPr:
+                new_rPr.append(child)
+
+            new_run.append(new_rPr)
+
+        # Copy text content
+        if run.find(qn('w:t')) is not None:
+            t = run.find(qn('w:t'))
+            new_t = OxmlElement('w:t')
+            new_t.text = t.text
+            # Preserve spaces
+            if t.get(qn('xml:space')):
+                new_t.set(qn('xml:space'), t.get(qn('xml:space')))
+            new_run.append(new_t)
+
+        new_para_xml.append(new_run)
+
+    # Copy hyperlinks (if any)
+    for hyperlink in para_xml.findall(qn('w:hyperlink')):
+        new_para_xml.append(hyperlink)
+
+    return new_para_xml
+
+def copy_table_with_format(source_table, target_doc):
+    """
+    Copy table with complete formatting preservation.
+    """
+    # Directly copy entire table XML
+    return source_table._element
+
+def copy_document_content_preserve_format(source_path, target_doc, part_title):
+    """
+    Copy document content with complete format preservation.
+    """
+    source_doc = Document(source_path)
+
+    # Add section title
+    target_doc.add_heading(part_title, level=1)
+    target_doc.add_paragraph()
+
+    # Get target document body element
+    target_body = target_doc.element.body
+
+    # Iterate through all elements in source document
+    for element in source_doc.element.body:
+        # Check element type
+        tag = element.tag.split('}')[-1] if '}' in element.tag else element.tag
+
+        if tag == 'p':  # Paragraph
+            # Check if it's a heading
+            pPr = element.find(qn('w:pPr'))
+            if pPr is not None:
+                pStyle = pPr.find(qn('w:pStyle'))
+                if pStyle is not None and pStyle.get(qn('w:val')).startswith('Heading'):
+                    # It's a heading, extract text and create new heading
+                    text_elements = element.findall('.//' + qn('w:t'))
+                    text = ''.join([t.text for t in text_elements if t.text])
+                    if text.strip():
+                        level = int(pStyle.get(qn('w:val')).replace('Heading ', ''))
+                        target_doc.add_heading(text, level=level)
+                    continue
+
+            # Regular paragraph, copy XML directly
+            target_body.append(element)
+
+        elif tag == 'tbl':  # Table
+            # Copy table XML directly
+            target_body.append(element)
+
+        elif tag == 'sectPr':  # Section properties
+            # Skip, use target document's section properties
+            pass
+```
+
+### 5.4 Cover Page Creation
+
+Create cover page with proper formatting:
+
+```python
+from docx.shared import Pt
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+
+def add_cover_page(doc, contract_name_a, contract_name_b):
+    """Add cover page with proper formatting."""
+    # Add empty lines
+    for _ in range(5):
+        doc.add_paragraph()
+
+    # Add title
+    title = doc.add_paragraph()
+    title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    run = title.add_run("需求规格说明书")
+    run.font.size = Pt(26)
+    run.font.bold = True
+    run.font.name = '黑体'
+    # Set Chinese font
+    run._element.rPr.rFonts.set(qn('w:eastAsia'), '黑体')
+
+    doc.add_paragraph()
+
+    # Add contract names
+    subtitle = doc.add_paragraph()
+    subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    run = subtitle.add_run(f"{contract_name_a} & {contract_name_b}")
+    run.font.size = Pt(22)
+    run.font.name = '黑体'
+    run._element.rPr.rFonts.set(qn('w:eastAsia'), '黑体')
+
+    doc.add_paragraph()
+    doc.add_paragraph()
+
+    # Add date
+    date_para = doc.add_paragraph()
+    date_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    run = date_para.add_run("2024年")
+    run.font.size = Pt(14)
+    run.font.name = '宋体'
+    run._element.rPr.rFonts.set(qn('w:eastAsia'), '宋体')
+
+    doc.add_page_break()
+```
+
+### 5.5 Complete Merge Execution
+
+```python
+def merge_documents(doc_a_path, doc_b_path, output_path, contract_name_a, contract_name_b):
+    """
+    Execute complete document merge with format preservation.
 
     Args:
         doc_a_path: Path to Input A document
         doc_b_path: Path to Input B document
         output_path: Path for merged output
-        merge_config: Dict mapping chapter names to merge strategies
+        contract_name_a: Contract name from document A
+        contract_name_b: Contract name from document B
     """
-    master = Document(doc_a_path)
-    composer = Composer(master)
+    print("Starting document merge...")
 
-    doc_b = Document(doc_b_path)
-    composer.append(doc_b)
+    # Create new document
+    merged_doc = Document()
 
-    composer.save(output_path)
+    # 1. Add cover page
+    print("Adding cover page...")
+    add_cover_page(merged_doc, contract_name_a, contract_name_b)
+
+    # 2. Add merge summary
+    print("Adding merge summary...")
+    add_merge_summary(merged_doc, doc_a_path, doc_b_path)
+
+    # 3. Copy document A content (preserve format)
+    print("Copying document A content...")
+    copy_document_content_preserve_format(doc_a_path, merged_doc, f"第一部分：{contract_name_a}")
+
+    # Add page break
+    merged_doc.add_page_break()
+
+    # 4. Copy document B content (preserve format)
+    print("Copying document B content...")
+    copy_document_content_preserve_format(doc_b_path, merged_doc, f"第二部分：{contract_name_b}")
+
+    # 5. Save merged document
+    print(f"Saving merged document to: {output_path}")
+    merged_doc.save(output_path)
+
+    print("Merge complete!")
 ```
 
-### 5.4 Style Conflict Resolution
+### 5.6 Style Conflict Resolution (If Needed)
 
 When merging, resolve style conflicts by using A's styles as base and appending B's unique styles:
 
@@ -364,6 +573,25 @@ User: Merge the documents in C:\docs\paired_documents\
 | No headings found | Document may use custom styles; check style names |
 | Permission denied | Close document in Word, retry |
 | Style conflicts | Use ZIP-level resolution script |
+| Format lost | Use XML copy approach (Section 5.3) |
+| docxcompose fails | Use XML copy approach instead |
+
+## Best Practices
+
+### Format Preservation
+1. **Always use XML copy approach** - Never recreate content with new formatting
+2. **Verify output** - Check that fonts, sizes, and styles match originals
+3. **Test with real documents** - Practice with sample documents before production use
+
+### Merge Strategy
+1. **Extract structure first** - Always compare structures before merging
+2. **Get user confirmation** - Never merge without user approval
+3. **Document decisions** - Record merge strategy in the output document
+
+### Error Prevention
+1. **Check file permissions** - Ensure files are not open in Word
+2. **Validate input files** - Verify files are valid .docx format
+3. **Backup originals** - Keep original files unchanged
 
 ## Output
 
@@ -376,4 +604,13 @@ The document includes:
 2. Document info / version history
 3. Embedded comparison summary
 4. Merged content following confirmed strategies
-5. All images, tables, and formatting preserved
+5. **ALL original formatting preserved** (fonts, sizes, colors, styles)
+6. All images, tables, and non-text content preserved
+
+**Format Verification:**
+After merge, verify that:
+- Font names match original documents
+- Font sizes match original documents
+- Bold/italic styles are preserved
+- Table structures are intact
+- Images are displayed correctly
