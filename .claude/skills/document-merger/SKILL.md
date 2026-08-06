@@ -172,9 +172,21 @@ Present the comparison report and ask:
 
 Wait for explicit user confirmation before proceeding.
 
+After confirmation, generate the `merge_plan` config JSON. Each entry in `merge_plan` corresponds to one row in the comparison report:
+
+```json
+{
+  "merge_plan": [
+    {"heading": "引言", "level": 1, "strategy": "采用A", "has_a": true, "has_b": true},
+    {"heading": "用户范围", "level": 2, "strategy": "并列展示", "has_a": true, "has_b": true},
+    {"heading": "功能需求", "level": 1, "strategy": "全部保留", "has_a": true, "has_b": true}
+  ]
+}
+```
+
 ## Step 4: Execute Merge
 
-After user confirmation, execute the merge using the confirmed strategies.
+After user confirmation, execute the merge using the merge_plan in the config. The script reads each merge_plan entry and applies the corresponding strategy (采用A, 采用B, 并列展示, 相似度判定, 全部保留) to build the merged document section by section.
 
 ### 4.0 Format Preservation (CRITICAL)
 
@@ -282,265 +294,95 @@ Only list Heading 1 and key Heading 2 levels. Use short labels:
 |---------|---------|
 | python-docx | Read document structure, extract headings, paragraphs, tables |
 | lxml | XML manipulation for format-preserving merge |
-| docxcompose | Optional - may fail on complex documents |
+| difflib | Content similarity comparison for "相似度判定" strategy |
 
-### 5.2 Merge Approaches
+### 5.2 Config Format: merge_plan
 
-**Approach 1: XML Copy (Recommended - Preserves All Formatting)**
-- Directly copies paragraph and table XML elements
-- Preserves ALL formatting: fonts, sizes, colors, styles, alignment
-- Most reliable approach
-- Use when format preservation is critical
+The config JSON must include a `merge_plan` field — an ordered list of chapter entries that controls exactly how each section is merged:
 
-**Approach 2: docxcompose (Optional)**
-- Handles images, tables, styles automatically
-- May fail on documents with complex shapes or corrupted references
-- Use only if Approach 1 fails
-
-**Approach 3: Simple Concatenation (Fallback)**
-- Copies text content and recreates formatting
-- May lose some formatting details
-- Use only if both above approaches fail
-
-### 5.3 Format-Preserving Merge (Recommended)
-
-**Core Principle:** Copy XML elements directly to preserve all formatting.
-
-```python
-from docx import Document
-from docx.oxml.ns import qn
-from docx.oxml import OxmlElement
-
-def copy_paragraph_with_format(source_para, target_doc):
-    """
-    Copy paragraph with complete formatting preservation.
-    Directly copies XML to retain all format information.
-    """
-    # Get source paragraph XML
-    para_xml = source_para._element
-
-    # Create new paragraph element
-    new_para_xml = OxmlElement('w:p')
-
-    # Copy paragraph properties (including style, alignment, etc.)
-    if para_xml.find(qn('w:pPr')) is not None:
-        pPr = para_xml.find(qn('w:pPr'))
-        new_pPr = OxmlElement('w:pPr')
-
-        # Copy all attributes
-        for attr in pPr.attrib:
-            new_pPr.set(attr, pPr.get(attr))
-
-        # Copy child elements (alignment, indentation, etc.)
-        for child in pPr:
-            new_pPr.append(child)
-
-        new_para_xml.append(new_pPr)
-
-    # Copy all run elements (contains text and formatting)
-    for run in para_xml.findall(qn('w:r')):
-        new_run = OxmlElement('w:r')
-
-        # Copy run properties
-        if run.find(qn('w:rPr')) is not None:
-            rPr = run.find(qn('w:rPr'))
-            new_rPr = OxmlElement('w:rPr')
-
-            # Copy all format properties
-            for child in rPr:
-                new_rPr.append(child)
-
-            new_run.append(new_rPr)
-
-        # Copy text content
-        if run.find(qn('w:t')) is not None:
-            t = run.find(qn('w:t'))
-            new_t = OxmlElement('w:t')
-            new_t.text = t.text
-            # Preserve spaces
-            if t.get(qn('xml:space')):
-                new_t.set(qn('xml:space'), t.get(qn('xml:space')))
-            new_run.append(new_t)
-
-        new_para_xml.append(new_run)
-
-    # Copy hyperlinks (if any)
-    for hyperlink in para_xml.findall(qn('w:hyperlink')):
-        new_para_xml.append(hyperlink)
-
-    return new_para_xml
-
-def copy_table_with_format(source_table, target_doc):
-    """
-    Copy table with complete formatting preservation.
-    """
-    # Directly copy entire table XML
-    return source_table._element
-
-def copy_document_content_preserve_format(source_path, target_doc, part_title):
-    """
-    Copy document content with complete format preservation.
-    """
-    source_doc = Document(source_path)
-
-    # Add section title
-    target_doc.add_heading(part_title, level=1)
-    target_doc.add_paragraph()
-
-    # Get target document body element
-    target_body = target_doc.element.body
-
-    # Iterate through all elements in source document
-    for element in source_doc.element.body:
-        # Check element type
-        tag = element.tag.split('}')[-1] if '}' in element.tag else element.tag
-
-        if tag == 'p':  # Paragraph
-            # Check if it's a heading
-            pPr = element.find(qn('w:pPr'))
-            if pPr is not None:
-                pStyle = pPr.find(qn('w:pStyle'))
-                if pStyle is not None and pStyle.get(qn('w:val')).startswith('Heading'):
-                    # It's a heading, extract text and create new heading
-                    text_elements = element.findall('.//' + qn('w:t'))
-                    text = ''.join([t.text for t in text_elements if t.text])
-                    if text.strip():
-                        level = int(pStyle.get(qn('w:val')).replace('Heading ', ''))
-                        target_doc.add_heading(text, level=level)
-                    continue
-
-            # Regular paragraph, copy XML directly
-            target_body.append(element)
-
-        elif tag == 'tbl':  # Table
-            # Copy table XML directly
-            target_body.append(element)
-
-        elif tag == 'sectPr':  # Section properties
-            # Skip, use target document's section properties
-            pass
+```json
+{
+  "filename_a": "文档A.docx",
+  "filename_b": "文档B.docx",
+  "contract_name_a": "合同名A",
+  "contract_name_b": "合同名B",
+  "add_comparison_summary": true,
+  "comparison_summary": [
+    {"chapter": "引言", "has_a": true, "has_b": true, "strategy": "相似度判定"},
+    {"chapter": "功能需求", "has_a": true, "has_b": true, "strategy": "全部保留"}
+  ],
+  "merge_plan": [
+    {"heading": "引言", "level": 1, "strategy": "采用A", "has_a": true, "has_b": true},
+    {"heading": "用户范围", "level": 2, "strategy": "并列展示", "has_a": true, "has_b": true},
+    {"heading": "术语定义", "level": 2, "strategy": "相似度判定", "has_a": true, "has_b": true},
+    {"heading": "需求范围", "level": 2, "strategy": "采用A", "has_a": true, "has_b": false},
+    {"heading": "总体描述", "level": 1, "strategy": "并列展示", "has_a": true, "has_b": true},
+    {"heading": "功能需求", "level": 1, "strategy": "全部保留", "has_a": true, "has_b": true},
+    {"heading": "实时审方系统", "level": 3, "strategy": "采用B", "has_a": false, "has_b": true}
+  ]
+}
 ```
 
-### 5.4 Cover Page Creation
+**merge_plan entry fields:**
 
-Create cover page with proper formatting:
+| Field | Type | Description |
+|-------|------|-------------|
+| `heading` | string | Heading text to match in the document |
+| `level` | int | Heading level (1=H1, 2=H2, etc.) |
+| `strategy` | string | One of: 采用A, 采用B, 并列展示, 相似度判定, 全部保留 |
+| `has_a` | bool | Whether this section exists in document A |
+| `has_b` | bool | Whether this section exists in document B |
 
+**The merge_plan determines:**
+1. **Order** — sections appear in the merged document in the order listed
+2. **Source** — which document(s) to take content from
+3. **Strategy** — how to combine content when both documents have the section
+
+### 5.3 Merge Strategies
+
+| Strategy | Behavior |
+|----------|----------|
+| **采用A** | Copy only A's content for this section |
+| **采用B** | Copy only B's content for this section |
+| **并列展示** | Add contract name A sub-heading + A's content, then contract name B sub-heading + B's content |
+| **相似度判定** | Compare text similarity: ≥75% → use A only; <75% → show side-by-side |
+| **全部保留** | Copy all content from both A and B (A first, then B, no sub-headings) |
+
+### 5.4 Interleaved Merge Execution
+
+The merge script (`execute_merge_simple.py`) implements true interleaved merging:
+
+**How it works:**
+1. Load both documents; use doc_a as master (preserves styles, numbering)
+2. Extract "sections" from each document — content blocks delimited by headings
+3. Clear the master's body XML
+4. For each entry in `merge_plan`, find the matching section and copy its elements
+5. When copying from doc_b, remap image relationship IDs so images display correctly
+6. Insert the comparison summary at the beginning
+
+**Section extraction:** Each section = a heading + all paragraphs/tables until the next heading of equal or higher level.
+
+**Image handling:** When copying elements from doc_b, the script:
+- Scans for `a:blip r:embed/r:link` and `v:imagedata r:id` references
+- Copies the corresponding image blob from doc_b's media parts
+- Creates new relationship IDs in the master document
+- Updates all references in the copied XML
+
+**Style handling:** When copying elements from doc_b, referenced styles are automatically copied to the master if they don't already exist.
+
+### 5.5 Output Path
+
+Always output to the same directory as the input files:
 ```python
-from docx.shared import Pt
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+import os
 
-def add_cover_page(doc, contract_name_a, contract_name_b):
-    """Add cover page with proper formatting."""
-    # Add empty lines
-    for _ in range(5):
-        doc.add_paragraph()
-
-    # Add title
-    title = doc.add_paragraph()
-    title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = title.add_run("需求规格说明书")
-    run.font.size = Pt(26)
-    run.font.bold = True
-    run.font.name = '黑体'
-    # Set Chinese font
-    run._element.rPr.rFonts.set(qn('w:eastAsia'), '黑体')
-
-    doc.add_paragraph()
-
-    # Add contract names
-    subtitle = doc.add_paragraph()
-    subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = subtitle.add_run(f"{contract_name_a} & {contract_name_b}")
-    run.font.size = Pt(22)
-    run.font.name = '黑体'
-    run._element.rPr.rFonts.set(qn('w:eastAsia'), '黑体')
-
-    doc.add_paragraph()
-    doc.add_paragraph()
-
-    # Add date
-    date_para = doc.add_paragraph()
-    date_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = date_para.add_run("2024年")
-    run.font.size = Pt(14)
-    run.font.name = '宋体'
-    run._element.rPr.rFonts.set(qn('w:eastAsia'), '宋体')
-
-    doc.add_page_break()
-```
-
-### 5.5 Complete Merge Execution
-
-```python
-def merge_documents(doc_a_path, doc_b_path, output_path, contract_name_a, contract_name_b):
-    """
-    Execute complete document merge with format preservation.
-
-    Args:
-        doc_a_path: Path to Input A document
-        doc_b_path: Path to Input B document
-        output_path: Path for merged output
-        contract_name_a: Contract name from document A
-        contract_name_b: Contract name from document B
-    """
-    print("Starting document merge...")
-
-    # Create new document
-    merged_doc = Document()
-
-    # 1. Add cover page
-    print("Adding cover page...")
-    add_cover_page(merged_doc, contract_name_a, contract_name_b)
-
-    # 2. Add merge summary
-    print("Adding merge summary...")
-    add_merge_summary(merged_doc, doc_a_path, doc_b_path)
-
-    # 3. Copy document A content (preserve format)
-    print("Copying document A content...")
-    copy_document_content_preserve_format(doc_a_path, merged_doc, f"第一部分：{contract_name_a}")
-
-    # Add page break
-    merged_doc.add_page_break()
-
-    # 4. Copy document B content (preserve format)
-    print("Copying document B content...")
-    copy_document_content_preserve_format(doc_b_path, merged_doc, f"第二部分：{contract_name_b}")
-
-    # 5. Save merged document
-    print(f"Saving merged document to: {output_path}")
-    merged_doc.save(output_path)
-
-    print("Merge complete!")
-```
-
-### 5.6 Style Conflict Resolution (If Needed)
-
-When merging, resolve style conflicts by using A's styles as base and appending B's unique styles:
-
-```python
-from lxml import etree
-
-def resolve_style_conflict(style_a_xml, style_b_xml):
-    """
-    Strategy: Use document A's styles as base,
-    append document B's unique styles to target styles.xml
-    """
-    tree_a = etree.fromstring(style_a_xml)
-    tree_b = etree.fromstring(style_b_xml)
-
-    # Extract style names from A
-    a_style_names = {
-        s.get(qn('w:styleId'))
-        for s in tree_a.findall('.//w:style', namespaces)
-    }
-
-    # Append B's unique styles to A
-    for style in tree_b.findall('.//w:style', namespaces):
-        if style.get(qn('w:styleId')) not in a_style_names:
-            tree_a.append(style)
-
-    return etree.tostring(tree_a, xml_declaration=True, encoding='UTF-8')
+def get_output_path(doc_a_path, doc_b_path):
+    """Generate output path in the same directory as input files."""
+    input_dir = os.path.dirname(os.path.abspath(doc_a_path))
+    base_a = os.path.splitext(os.path.basename(doc_a_path))[0]
+    base_b = os.path.splitext(os.path.basename(doc_b_path))[0]
+    output_filename = f"合并-{base_a}+{base_b}.docx"
+    return os.path.join(input_dir, output_filename)
 ```
 
 ## Usage Examples

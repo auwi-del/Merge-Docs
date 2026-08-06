@@ -29,7 +29,8 @@ python .claude/skills/document-merger/scripts/generate_comparison.py structure_a
 Open `comparison_report.md` and review the structure comparison.
 
 #### Step 4: Create Configuration
-Create a `merge_config.json` file based on the comparison report:
+Create a `merge_config.json` file based on the comparison report. The `merge_plan` field controls how each chapter is merged:
+
 ```json
 {
   "filename_a": "docA.docx",
@@ -39,10 +40,23 @@ Create a `merge_config.json` file based on the comparison report:
   "merged_contract_name": "Combined Product",
   "add_comparison_summary": true,
   "comparison_summary": [
-    {"chapter": "引言", "has_a": true, "has_b": true, "strategy": "相似,取A"},
+    {"chapter": "引言", "has_a": true, "has_b": true, "strategy": "相似度判定"},
     {"chapter": "功能需求", "has_a": true, "has_b": true, "strategy": "全部保留"}
+  ],
+  "merge_plan": [
+    {"heading": "引言", "level": 1, "strategy": "采用A", "has_a": true, "has_b": true},
+    {"heading": "功能需求", "level": 1, "strategy": "全部保留", "has_a": true, "has_b": true},
+    {"heading": "仅B有的章节", "level": 1, "strategy": "采用B", "has_a": false, "has_b": true}
   ]
 }
+```
+
+**merge_plan strategies:**
+- `采用A` — take section from A only
+- `采用B` — take section from B only
+- `并列展示` — show both A and B side-by-side with contract name sub-headings
+- `相似度判定` — compare content similarity; ≥75% similar → use A, <75% → side-by-side
+- `全部保留` — keep all content from both (A first, then B)
 ```
 
 #### Step 5: Execute Merge
