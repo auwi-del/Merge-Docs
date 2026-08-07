@@ -133,6 +133,30 @@ Generate this exact markdown table:
 | ...     | ...      | ...      | ...     | ... |
 ```
 
+### 2.2.1 Report File Output (REQUIRED)
+
+**Every merge MUST generate and save a paragraph-level comparison report as a `.md` file.**
+
+The report is saved to the input files' directory as: `merge_plan_{YYYY-MM-DD}.md`
+
+Use the script:
+```bash
+python .claude/skills/document-merger/scripts/generate_paragraph_comparison.py <doc_a> <doc_b> <output.md>
+```
+
+Report format:
+- Single markdown table with all paragraphs
+- Grouped by chapter/section name
+- Each paragraph truncated to ~40 characters + "..."
+- Columns: 章节 | 段落# | 输入A | 输入B | 对比结论
+
+Example:
+| 章节 | 段落# | 输入A | 输入B | 对比结论 |
+|------|-------|-------|-------|---------|
+| 引言 | §1 | "本文档旨在..." | "本文档旨在..." | 相同 |
+| 引言 | §2 | "适用范围包括..." | (无) | A独有 |
+| 术语定义 | §1 | "API: 应用程序..." | "API: 接口..." | 不同 |
+
 ### 2.3 Comparison Conclusions
 
 | Conclusion | Meaning |
@@ -245,15 +269,14 @@ For each heading level, apply the confirmed strategy:
 
 ### 4.2 Side-by-Side Format
 
-When showing content side-by-side:
+When showing content side-by-side, use **color coding** instead of sub-headings:
 
-```
-{合同名A (宋体四号)}
-{Input A's content for this section}
+- Input A content → **Black text** (RGB 0,0,0)
+- Input B content → **Blue text** (RGB 0,0,255)
 
-{合同名B (宋体四号)}
-{Input B's content for this section}
-```
+No contract name sub-headings are inserted. The color alone identifies the source.
+
+**Purpose:** This allows后期统一调色 to de-identify content sources — simply change all text to the same color.
 
 ### 4.3 Output Format Requirements
 
@@ -342,11 +365,11 @@ The config JSON must include a `merge_plan` field — an ordered list of chapter
 
 | Strategy | Behavior |
 |----------|----------|
-| **采用A** | Copy only A's content for this section |
-| **采用B** | Copy only B's content for this section |
-| **并列展示** | Add contract name A sub-heading + A's content, then contract name B sub-heading + B's content |
-| **相似度判定** | Compare text similarity: ≥75% → use A only; <75% → show side-by-side |
-| **全部保留** | Copy all content from both A and B (A first, then B, no sub-headings) |
+| **采用A** | Copy only A's content for this section (black text) |
+| **采用B** | Copy only B's content for this section (blue text) |
+| **并列展示** | A's content in black, B's content in blue, no sub-headings |
+| **相似度判定** | Compare text similarity: ≥75% → use A (black); <75% → A black + B blue |
+| **全部保留** | A's content in black, B's content in blue, no sub-headings |
 
 ### 5.4 Interleaved Merge Execution
 
