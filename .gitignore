@@ -2,6 +2,9 @@
 *.docx
 *.doc
 
+# Allow tracking test artifacts
+!测试产物/**/*.docx
+
 # Temporary files
 ~$*.docx
 ~$*.doc
