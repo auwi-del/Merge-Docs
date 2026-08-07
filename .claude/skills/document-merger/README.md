@@ -69,7 +69,7 @@ python scripts/execute_merge.py docA.docx docB.docx config.json merged.docx
 | Strategy | When to use |
 |---------|-------------|
 | **相似度判定** | Compare content similarity; if similar use A, if different show side-by-side |
-| **并列展示** | Content is necessarily different; show both with contract names |
+| **并列展示** | Content is necessarily different; show both with color coding (A=black, B=blue) |
 | **采用A** | Only in A; use A's content directly |
 | **采用B** | Only in B; use B's content directly |
 | **全部保留** | Core functional chapters; keep all modules from both documents |

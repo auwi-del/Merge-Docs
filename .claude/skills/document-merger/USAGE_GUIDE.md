@@ -54,7 +54,7 @@ Create a `merge_config.json` file based on the comparison report. The `merge_pla
 **merge_plan strategies:**
 - `采用A` — take section from A only
 - `采用B` — take section from B only
-- `并列展示` — show both A and B side-by-side with contract name sub-headings
+- `并列展示` — show both A and B side-by-side with color coding (A=black, B=blue)
 - `相似度判定` — compare content similarity; ≥75% similar → use A, <75% → side-by-side
 - `全部保留` — keep all content from both (A first, then B)
 ```

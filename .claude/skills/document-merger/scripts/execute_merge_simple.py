@@ -5,7 +5,7 @@ Document merge that follows merge_plan strategies (interleaved, not just append)
 Supports strategies:
   - 采用A: take section from A only
   - 采用B: take section from B only
-  - 并列展示: show both A and B side-by-side with contract name sub-headings
+  - 并列展示: show both A and B side-by-side with color coding (A=black, B=blue)
   - 相似度判定: compare content; similar → use A, different → side-by-side
   - 全部保留: keep all content from both (A first, then B)
 
@@ -725,7 +725,7 @@ def merge_documents(doc_a_path, doc_b_path, config, output_path):
             # Unknown strategy, default to A
             print(f"    WARNING: Unknown strategy '{strategy}', defaulting to A")
             if sec_a:
-                n = _copy_elements_to_body(sec_a['elements'], doc_a, master, master_body)
+                n = _copy_elements_to_body(sec_a['elements'], doc_a, master, master_body, text_color=COLOR_A)
                 added_count += n
 
     print(f"\nTotal elements in merged document: {added_count}")
