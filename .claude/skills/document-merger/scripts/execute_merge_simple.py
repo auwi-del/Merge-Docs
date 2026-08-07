@@ -259,7 +259,37 @@ def _remap_image_refs(elem, src_doc, dst_doc):
 
 # ─── Content copying ────────────────────────────────────────────────────
 
-def _copy_elements_to_body(elements, src_doc, dst_doc, body, insert_idx=None):
+def _apply_text_color(elements, color_rgb):
+    """
+    Apply text color to all runs in the given XML elements.
+
+    Args:
+        elements: list of lxml elements (paragraphs/tables)
+        color_rgb: tuple of (r, g, b) integers 0-255
+    """
+    W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+
+    for elem in elements:
+        # Find all run elements (w:r)
+        for r in elem.iter(qn('w:r')):
+            rPr = r.find(qn('w:rPr'))
+            if rPr is None:
+                # Create rPr if it doesn't exist
+                rPr = etree.SubElement(r, qn('w:rPr'))
+                # Insert at beginning of r
+                r.insert(0, rPr)
+
+            # Remove existing color if any
+            existing_color = rPr.find(qn('w:color'))
+            if existing_color is not None:
+                rPr.remove(existing_color)
+
+            # Add new color
+            color_elem = etree.SubElement(rPr, qn('w:color'))
+            color_elem.set(qn('w:val'), f'{color_rgb[0]:02x}{color_rgb[1]:02x}{color_rgb[2]:02x}')
+
+
+def _copy_elements_to_body(elements, src_doc, dst_doc, body, insert_idx=None, text_color=None):
     """
     Copy XML elements from src_doc into dst_doc's body.
     Handles image reference remapping.
@@ -270,6 +300,8 @@ def _copy_elements_to_body(elements, src_doc, dst_doc, body, insert_idx=None):
         dst_doc: destination Document (for image rels)
         body: destination body element
         insert_idx: index to insert at (None = append at end)
+        text_color: optional tuple of (r, g, b) integers 0-255; when set,
+            applies this color to all runs in copied elements
 
     Returns:
         Number of elements added
@@ -284,6 +316,10 @@ def _copy_elements_to_body(elements, src_doc, dst_doc, body, insert_idx=None):
 
         # Also copy style definitions referenced by this element
         _ensure_style_exists(elem, src_doc, dst_doc)
+
+        # Apply text color if specified
+        if text_color is not None:
+            _apply_text_color([new_elem], text_color)
 
         if insert_idx is not None:
             body.insert(insert_idx + count, new_elem)
