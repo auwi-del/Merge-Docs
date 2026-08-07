@@ -22,6 +22,10 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from lxml import etree
 
+# Color definitions for source identification
+COLOR_A = (0, 0, 0)        # Black - content from Input A
+COLOR_B = (0, 0, 255)      # Blue - content from Input B
+
 
 def load_config(config_path):
     """Load merge configuration from JSON file."""
@@ -657,37 +661,31 @@ def merge_documents(doc_a_path, doc_b_path, config, output_path):
         # Apply strategy
         if strategy == '采用A':
             if sec_a:
-                n = _copy_elements_to_body(sec_a['elements'], doc_a, master, master_body)
+                n = _copy_elements_to_body(sec_a['elements'], doc_a, master, master_body, text_color=COLOR_A)
                 added_count += n
             elif sec_b:
                 # Fallback: A not found but B exists, use B
                 print(f"    WARNING: Section not found in A, using B as fallback")
-                n = _copy_elements_to_body(sec_b['elements'], doc_b, master, master_body)
+                n = _copy_elements_to_body(sec_b['elements'], doc_b, master, master_body, text_color=COLOR_B)
                 added_count += n
 
         elif strategy == '采用B':
             if sec_b:
-                n = _copy_elements_to_body(sec_b['elements'], doc_b, master, master_body)
+                n = _copy_elements_to_body(sec_b['elements'], doc_b, master, master_body, text_color=COLOR_B)
                 added_count += n
             elif sec_a:
                 print(f"    WARNING: Section not found in B, using A as fallback")
-                n = _copy_elements_to_body(sec_a['elements'], doc_a, master, master_body)
+                n = _copy_elements_to_body(sec_a['elements'], doc_a, master, master_body, text_color=COLOR_A)
                 added_count += n
 
         elif strategy == '并列展示':
-            # A content with contract name
+            # A content in black (no sub-heading)
             if sec_a:
-                heading_elem = _make_contract_heading_element(contract_name_a)
-                master_body.append(heading_elem)
-                added_count += 1
-                n = _copy_elements_to_body(sec_a['elements'], doc_a, master, master_body)
+                n = _copy_elements_to_body(sec_a['elements'], doc_a, master, master_body, text_color=COLOR_A)
                 added_count += n
-            # B content with contract name
+            # B content in blue (no sub-heading)
             if sec_b:
-                heading_elem = _make_contract_heading_element(contract_name_b)
-                master_body.append(heading_elem)
-                added_count += 1
-                n = _copy_elements_to_body(sec_b['elements'], doc_b, master, master_body)
+                n = _copy_elements_to_body(sec_b['elements'], doc_b, master, master_body, text_color=COLOR_B)
                 added_count += n
 
         elif strategy == '相似度判定':
@@ -696,37 +694,31 @@ def merge_documents(doc_a_path, doc_b_path, config, output_path):
                 threshold = 0.75
                 print(f"    Similarity: {sim:.2%} (threshold: {threshold:.0%})")
                 if sim >= threshold:
-                    # Similar content — use A
+                    # Similar content — use A (black)
                     print(f"    → Similar, using A")
-                    n = _copy_elements_to_body(sec_a['elements'], doc_a, master, master_body)
+                    n = _copy_elements_to_body(sec_a['elements'], doc_a, master, master_body, text_color=COLOR_A)
                     added_count += n
                 else:
-                    # Different content — side by side
+                    # Different content — side-by-side with colors (no sub-headings)
                     print(f"    → Different, showing side-by-side")
-                    heading_a = _make_contract_heading_element(contract_name_a)
-                    master_body.append(heading_a)
-                    added_count += 1
-                    n = _copy_elements_to_body(sec_a['elements'], doc_a, master, master_body)
+                    n = _copy_elements_to_body(sec_a['elements'], doc_a, master, master_body, text_color=COLOR_A)
                     added_count += n
-                    heading_b = _make_contract_heading_element(contract_name_b)
-                    master_body.append(heading_b)
-                    added_count += 1
-                    n = _copy_elements_to_body(sec_b['elements'], doc_b, master, master_body)
+                    n = _copy_elements_to_body(sec_b['elements'], doc_b, master, master_body, text_color=COLOR_B)
                     added_count += n
             elif sec_a:
-                n = _copy_elements_to_body(sec_a['elements'], doc_a, master, master_body)
+                n = _copy_elements_to_body(sec_a['elements'], doc_a, master, master_body, text_color=COLOR_A)
                 added_count += n
             elif sec_b:
-                n = _copy_elements_to_body(sec_b['elements'], doc_b, master, master_body)
+                n = _copy_elements_to_body(sec_b['elements'], doc_b, master, master_body, text_color=COLOR_B)
                 added_count += n
 
         elif strategy == '全部保留':
-            # Keep all content from both, A first then B
+            # Keep all content from both, A first (black) then B (blue)
             if sec_a:
-                n = _copy_elements_to_body(sec_a['elements'], doc_a, master, master_body)
+                n = _copy_elements_to_body(sec_a['elements'], doc_a, master, master_body, text_color=COLOR_A)
                 added_count += n
             if sec_b:
-                n = _copy_elements_to_body(sec_b['elements'], doc_b, master, master_body)
+                n = _copy_elements_to_body(sec_b['elements'], doc_b, master, master_body, text_color=COLOR_B)
                 added_count += n
 
         else:
