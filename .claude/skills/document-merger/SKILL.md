@@ -172,7 +172,7 @@ Example:
 | Strategy | When to use |
 |---------|-------------|
 | **相似度判定** | Compare content similarity; if similar use A, if different show side-by-side |
-| **并列展示** | Content is necessarily different; show both with contract names |
+| **并列展示** | Content is necessarily different; show both with color coding (A=black, B=blue) |
 | **采用A** | Only in A; use A's content directly |
 | **采用B** | Only in B; use B's content directly |
 | **全部保留** | Core functional chapters; keep all modules from both documents |
@@ -244,7 +244,7 @@ After user confirmation, execute the merge using the merge_plan in the config. T
 
 #### Document Info / Version History (文档信息/版本记录)
 - **Similar** → Use Input A's content
-- **Different** → Show side-by-side with contract names as sub-headings
+- **Different** → Show side-by-side with color coding (A=black, B=blue, no sub-headings)
 
 #### Chapter-by-Chapter Merge
 
@@ -257,7 +257,7 @@ For each heading level, apply the confirmed strategy:
 
 **Different but corresponding (semantic match):**
 - Keep both contents
-- Show side-by-side with contract names as sub-headings
+- Show side-by-side with color coding (A=black, B=blue, no sub-headings)
 
 **Only in one document:**
 - Use that document's content directly
@@ -283,7 +283,7 @@ No contract name sub-headings are inserted. The color alone identifies the sourc
 - Preserve original heading hierarchy
 - Maintain complete table of contents structure
 - Retain images, tables, and non-text content
-- Use contract names as sub-headings for side-by-side sections
+- Use color coding for side-by-side sections (A=black, B=blue)
 
 ### 4.4 Embedded Comparison Summary
 
